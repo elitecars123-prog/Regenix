@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>REGENIX — Advanced Aesthetics</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Barlow:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --black:#080808;--white:#f5f3ef;--gold:#c9a96e;--gold-light:#e8d5b0;--grey:#9a9a9a;--mid:#1a1a1a;--card:#111111; }
+html { scroll-behavior: smooth; }
+body { background:var(--black);color:var(--white);font-family:'Barlow',sans-serif;font-weight:300;cursor:none;overflow-x:hidden; }
+.cursor { width:10px;height:10px;background:var(--gold);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9999;mix-blend-mode:difference; }
+.cursor-ring { width:36px;height:36px;border:1px solid var(--gold);border-radius:50%;position:fixed;top:0;left:0;pointer-events:none;z-index:9998;opacity:0.6; }
+nav { position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;padding:28px 60px;background:linear-gradient(to bottom,rgba(8,8,8,0.95),transparent);backdrop-filter:blur(4px); }
+.logo { font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:300;letter-spacing:0.35em;color:var(--white);text-decoration:none; }
+.logo span { color:var(--gold); }
+.nav-links { display:flex;gap:40px;list-style:none; }
+.nav-links a { color:var(--grey);text-decoration:none;font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;transition:color 0.3s; }
+.nav-links a:hover { color:var(--gold); }
+.cart-btn { background:none;border:1px solid rgba(201,169,110,0.3);color:var(--gold);padding:10px 20px;font-family:'Barlow',sans-serif;font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;cursor:none;transition:all 0.3s;display:flex;align-items:center;gap:10px; }
+.cart-btn:hover { background:rgba(201,169,110,0.08); }
+.cart-badge { background:var(--gold);color:var(--black);border-radius:50%;width:18px;height:18px;font-size:0.6rem;display:none;align-items:center;justify-content:center;font-weight:500; }
+.cart-badge.visible { display:flex; }
+.hero { height:100vh;display:grid;grid-template-columns:1fr 1fr;position:relative;overflow:hidden; }
+.hero-left { display:flex;flex-direction:column;justify-content:center;padding:120px 60px 60px;position:relative;z-index:2; }
+.hero-eyebrow { font-size:0.65rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:32px;opacity:0;animation:fadeUp 0.8s ease 0.2s forwards; }
+.hero-title { font-family:'Cormorant Garamond',serif;font-size:clamp(3.5rem,6vw,6.5rem);font-weight:300;line-height:1.0;margin-bottom:32px;opacity:0;animation:fadeUp 0.8s ease 0.4s forwards; }
+.hero-title em { font-style:italic;color:var(--gold); }
+.hero-subtitle { font-size:0.85rem;color:var(--grey);line-height:1.9;max-width:360px;margin-bottom:52px;opacity:0;animation:fadeUp 0.8s ease 0.6s forwards; }
+.hero-actions { display:flex;gap:20px;align-items:center;opacity:0;animation:fadeUp 0.8s ease 0.8s forwards; }
+.btn-primary { background:var(--gold);color:var(--black);border:none;padding:16px 40px;font-family:'Barlow',sans-serif;font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;cursor:none;transition:all 0.3s;text-decoration:none;display:inline-block; }
+.btn-primary:hover { background:var(--gold-light); }
+.btn-ghost { color:var(--white);font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;text-decoration:none;display:flex;align-items:center;gap:10px;transition:color 0.3s; }
+.btn-ghost:hover { color:var(--gold); }
+.btn-ghost::after { content:'→';transition:transform 0.3s; }
+.btn-ghost:hover::after { transform:translateX(4px); }
+.hero-right { position:relative;overflow:hidden; }
+.hero-dots { position:absolute;inset:0;background-image:radial-gradient(circle,rgba(201,169,110,0.15) 1px,transparent 1px);background-size:40px 40px;opacity:0.4; }
+.hero-visual { position:absolute;inset:0;background:radial-gradient(ellipse at 70% 40%,rgba(201,169,110,0.15) 0%,transparent 60%),linear-gradient(160deg,#0d0d0d 0%,#1a1510 50%,#0d0d0d 100%);display:flex;align-items:center;justify-content:center; }
+.hero-circle { width:380px;height:380px;border-radius:50%;border:1px solid rgba(201,169,110,0.2);display:flex;align-items:center;justify-content:center;animation:rotateSlow 20s linear infinite; }
+.hero-circle-inner { width:220px;height:220px;border-radius:50%;background:radial-gradient(ellipse,rgba(201,169,110,0.2) 0%,transparent 70%);border:1px solid rgba(201,169,110,0.3);display:flex;align-items:center;justify-content:center;animation:rotateSlow 15s linear infinite reverse; }
+.hero-molecule { font-family:'Cormorant Garamond',serif;font-size:0.65rem;letter-spacing:0.3em;color:var(--gold);text-transform:uppercase;text-align:center;animation:rotateSlow 15s linear infinite; }
+.scroll-indicator { position:absolute;bottom:40px;left:60px;display:flex;align-items:center;gap:12px;font-size:0.6rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--grey);z-index:2;opacity:0;animation:fadeUp 0.8s ease 1.2s forwards; }
+.scroll-line { width:40px;height:1px;background:var(--gold); }
+.marquee-section { border-top:1px solid rgba(255,255,255,0.06);border-bottom:1px solid rgba(255,255,255,0.06);padding:18px 0;overflow:hidden;background:var(--mid); }
+.marquee-track { display:flex;gap:60px;animation:marquee 25s linear infinite;white-space:nowrap; }
+.marquee-item { font-size:0.65rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--grey);display:flex;align-items:center;gap:20px;flex-shrink:0; }
+.marquee-item span { color:var(--gold);font-size:0.5rem; }
+.section-label { font-size:0.6rem;letter-spacing:0.35em;text-transform:uppercase;color:var(--gold);margin-bottom:20px; }
+.section-title { font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,4vw,3.5rem);font-weight:300;line-height:1.1;margin-bottom:20px; }
+.section-title em { font-style:italic;color:var(--gold); }
+.products-section { padding:120px 60px; }
+.products-header { display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:70px; }
+.products-header p { font-size:0.85rem;color:var(--grey);max-width:320px;line-height:1.8; }
+.products-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:2px; } .cat-header { grid-column:1/-1; padding:32px 0 8px; border-bottom:1px solid rgba(201,169,110,0.15); margin-bottom:8px; display:flex; align-items:center; gap:16px; } .cat-header h3 { font-family:"Cormorant Garamond",serif; font-size:1.4rem; font-weight:300; color:var(--white); } .cat-header span { font-size:0.6rem; letter-spacing:0.3em; text-transform:uppercase; color:var(--gold); }
+.product-card { background:var(--card);padding:48px 36px;position:relative;overflow:hidden;transition:all 0.4s cubic-bezier(0.25,0.46,0.45,0.94);cursor:none; }
+.product-card::before { content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,var(--gold),transparent);transform:scaleX(0);transition:transform 0.4s ease; }
+.product-card:hover::before { transform:scaleX(1); }
+.product-card:hover { background:#161616;transform:translateY(-4px); }
+.product-badge { display:inline-block;font-size:0.55rem;letter-spacing:0.25em;text-transform:uppercase;color:var(--gold);border:1px solid rgba(201,169,110,0.3);padding:4px 12px;margin-bottom:28px; }
+.product-visual { width:100%;height:180px;display:flex;align-items:center;justify-content:center;margin-bottom:32px; }
+.product-icon { width:80px;height:120px;border:1px solid rgba(201,169,110,0.25);border-radius:40px 40px 20px 20px;position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,rgba(201,169,110,0.08) 0%,transparent 100%); }
+.product-icon-cap { position:absolute;top:-10px;width:30px;height:14px;background:rgba(201,169,110,0.2);border-radius:4px 4px 0 0;border:1px solid rgba(201,169,110,0.3);border-bottom:none; }
+.product-icon-label { font-family:'Cormorant Garamond',serif;font-size:1.1rem;color:var(--gold);font-style:italic; }
+.product-icon-vial { width:24px;height:90px;border:1px solid rgba(201,169,110,0.25);border-radius:3px 3px 12px 12px;position:relative;background:linear-gradient(to bottom,rgba(201,169,110,0.15) 0%,transparent 100%); }
+.product-icon-vial::before { content:'';position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:12px;height:18px;border:1px solid rgba(201,169,110,0.3);border-radius:2px;background:rgba(201,169,110,0.1); }
+.product-name { font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:400;margin-bottom:10px; }
+.product-desc { font-size:0.78rem;color:var(--grey);line-height:1.8;margin-bottom:28px; }
+.product-footer { display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.06);padding-top:24px; }
+.product-price { font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--gold); }
+.product-price small { font-size:0.7rem;color:var(--grey);font-family:'Barlow',sans-serif;display:block;margin-bottom:2px; }
+.add-btn { width:44px;height:44px;border:1px solid rgba(201,169,110,0.3);background:transparent;color:var(--gold);font-size:1.4rem;cursor:none;display:flex;align-items:center;justify-content:center;transition:all 0.3s; }
+.add-btn:hover { background:var(--gold);color:var(--black);border-color:var(--gold); }
+.featured-banner { margin:0 60px;background:linear-gradient(135deg,#0f0e0b 0%,#1a1610 50%,#0f0e0b 100%);border:1px solid rgba(201,169,110,0.15);padding:80px;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center;position:relative;overflow:hidden; }
+.featured-banner::before { content:'';position:absolute;top:-50%;right:-10%;width:500px;height:500px;border-radius:50%;border:1px solid rgba(201,169,110,0.08); }
+.featured-content { position:relative;z-index:1; }
+.featured-visual { position:relative;z-index:1;display:flex;justify-content:center;align-items:center; }
+.featured-graphic { width:260px;height:260px;border-radius:50%;background:radial-gradient(ellipse,rgba(201,169,110,0.15) 0%,transparent 70%);border:1px solid rgba(201,169,110,0.2);display:flex;align-items:center;justify-content:center; }
+.featured-graphic-inner { width:180px;height:180px;border-radius:50%;border:1px solid rgba(201,169,110,0.15);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px; }
+.featured-tag { font-size:0.6rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:16px;display:inline-block;border:1px solid rgba(201,169,110,0.2);padding:5px 14px; }
+.philosophy-section { padding:140px 60px;display:grid;grid-template-columns:1fr 1fr;gap:120px;align-items:center; }
+.philosophy-stats { display:grid;grid-template-columns:1fr 1fr;gap:2px; }
+.stat-block { background:var(--card);padding:40px 36px;border-top:1px solid rgba(201,169,110,0.15); }
+.stat-number { font-family:'Cormorant Garamond',serif;font-size:3.5rem;font-weight:300;color:var(--gold);line-height:1;margin-bottom:8px; }
+.stat-label { font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--grey);line-height:1.6; }
+.philosophy-text p { font-size:0.85rem;color:var(--grey);line-height:2;margin-bottom:20px; }
+.philosophy-text blockquote { font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-style:italic;color:var(--white);line-height:1.4;border-left:2px solid var(--gold);padding-left:28px;margin:40px 0; }
+.categories-section { padding:0 60px 120px; }
+.categories-grid { display:grid;grid-template-columns:repeat(4,1fr);gap:2px;margin-top:60px; }
+.category-card { background:var(--card);padding:48px 32px;text-align:center;cursor:none;transition:all 0.3s;position:relative;overflow:hidden; }
+.category-card:hover { background:#161616; }
+.category-card::after { content:'';position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--gold);transform:scaleX(0);transition:transform 0.3s; }
+.category-card:hover::after { transform:scaleX(1); }
+.category-icon { width:64px;height:64px;border-radius:50%;border:1px solid rgba(201,169,110,0.2);display:flex;align-items:center;justify-content:center;margin:0 auto 28px;font-size:1.4rem;background:rgba(201,169,110,0.05);transition:all 0.3s; }
+.category-card:hover .category-icon { background:rgba(201,169,110,0.12);border-color:rgba(201,169,110,0.4); }
+.category-name { font-family:'Cormorant Garamond',serif;font-size:1.3rem;margin-bottom:10px; }
+.category-count { font-size:0.65rem;color:var(--grey);letter-spacing:0.15em;text-transform:uppercase; }
+.testimonials-section { background:var(--mid);padding:120px 60px; }
+.testimonials-grid { display:grid;grid-template-columns:repeat(3,1fr);gap:2px;margin-top:60px; }
+.testimonial-card { background:var(--card);padding:48px 40px; }
+.testimonial-stars { color:var(--gold);font-size:0.7rem;letter-spacing:4px;margin-bottom:28px; }
+.testimonial-text { font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-style:italic;line-height:1.7;color:var(--white);margin-bottom:32px; }
+.testimonial-author { font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--grey); }
+.testimonial-author strong { color:var(--gold);display:block;margin-bottom:4px; }
+.newsletter-section { padding:120px 60px;text-align:center;position:relative;overflow:hidden; }
+.newsletter-section::before { content:'';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:600px;height:600px;border-radius:50%;border:1px solid rgba(201,169,110,0.06); }
+.newsletter-inner { position:relative;z-index:1;max-width:560px;margin:0 auto; }
+.newsletter-form { display:flex;margin-top:44px;border:1px solid rgba(201,169,110,0.2); }
+.newsletter-input { flex:1;background:transparent;border:none;padding:18px 28px;color:var(--white);font-family:'Barlow',sans-serif;font-size:0.8rem;outline:none; }
+.newsletter-input::placeholder { color:var(--grey); }
+.newsletter-btn { background:var(--gold);border:none;padding:18px 36px;color:var(--black);font-family:'Barlow',sans-serif;font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;cursor:none;transition:background 0.3s; }
+.newsletter-btn:hover { background:var(--gold-light); }
+footer { background:var(--mid);border-top:1px solid rgba(255,255,255,0.06);padding:80px 60px 40px; }
+.footer-grid { display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:60px;margin-bottom:60px; }
+.footer-brand .logo { display:block;margin-bottom:20px; }
+.footer-brand p { font-size:0.78rem;color:var(--grey);line-height:1.8;max-width:240px; }
+.footer-col h4 { font-size:0.6rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:24px; }
+.footer-col ul { list-style:none; }
+.footer-col ul li { margin-bottom:12px; }
+.footer-col ul a { color:var(--grey);text-decoration:none;font-size:0.78rem;transition:color 0.3s; }
+.footer-col ul a:hover { color:var(--white); }
+.footer-bottom { border-top:1px solid rgba(255,255,255,0.06);padding-top:32px;display:flex;justify-content:space-between;align-items:center; }
+.footer-bottom p { font-size:0.65rem;color:rgba(154,154,154,0.5);letter-spacing:0.1em; }
+.cart-sidebar { position:fixed;top:0;right:-420px;width:420px;height:100vh;background:#0d0d0d;border-left:1px solid rgba(201,169,110,0.15);z-index:200;transition:right 0.4s cubic-bezier(0.25,0.46,0.45,0.94);display:flex;flex-direction:column; }
+.cart-sidebar.open { right:0; }
+.cart-overlay { position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:199;opacity:0;pointer-events:none;transition:opacity 0.4s; }
+.cart-overlay.active { opacity:1;pointer-events:all; }
+.cart-header { padding:32px 36px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-between;align-items:center; }
+.cart-header h3 { font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:300;letter-spacing:0.1em; }
+.cart-close { background:none;border:none;color:var(--grey);font-size:1.2rem;cursor:none;transition:color 0.3s;line-height:1; }
+.cart-close:hover { color:var(--white); }
+.cart-items { flex:1;overflow-y:auto;padding:24px 36px; }
+.cart-empty { display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--grey);text-align:center;gap:16px; }
+.cart-empty-icon { font-size:2.5rem;opacity:0.3; }
+.cart-empty p { font-size:0.78rem;letter-spacing:0.1em; }
+.cart-item { display:flex;gap:20px;padding:20px 0;border-bottom:1px solid rgba(255,255,255,0.05);align-items:flex-start; }
+.cart-item-img { width:72px;height:72px;background:var(--card);border:1px solid rgba(201,169,110,0.1);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--gold);font-size:0.9rem; }
+.cart-item-info { flex:1; }
+.cart-item-name { font-family:'Cormorant Garamond',serif;font-size:1rem;margin-bottom:4px; }
+.cart-item-price { font-size:0.75rem;color:var(--gold);margin-bottom:12px; }
+.cart-item-qty { display:flex;align-items:center;gap:12px; }
+.qty-btn { width:28px;height:28px;border:1px solid rgba(201,169,110,0.2);background:transparent;color:var(--white);cursor:none;display:flex;align-items:center;justify-content:center;font-size:0.9rem;transition:all 0.2s; }
+.qty-btn:hover { border-color:var(--gold);color:var(--gold); }
+.qty-num { font-size:0.85rem;min-width:20px;text-align:center; }
+.cart-remove { background:none;border:none;color:rgba(154,154,154,0.4);font-size:0.7rem;cursor:none;letter-spacing:0.1em;transition:color 0.2s;align-self:flex-start;margin-top:4px;text-transform:uppercase; }
+.cart-remove:hover { color:#c0392b; }
+.cart-footer { padding:28px 36px;border-top:1px solid rgba(255,255,255,0.06); }
+.cart-total { display:flex;justify-content:space-between;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid rgba(255,255,255,0.06); }
+.cart-total span:first-child { font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--grey); }
+.cart-total-price { font-family:'Cormorant Garamond',serif;font-size:1.4rem;color:var(--gold); }
+.checkout-btn { width:100%;background:var(--gold);border:none;padding:18px;color:var(--black);font-family:'Barlow',sans-serif;font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;cursor:none;transition:background 0.3s;margin-bottom:12px; }
+.checkout-btn:hover { background:var(--gold-light); }
+.continue-btn { width:100%;background:transparent;border:1px solid rgba(255,255,255,0.1);padding:14px;color:var(--grey);font-family:'Barlow',sans-serif;font-size:0.65rem;letter-spacing:0.15em;text-transform:uppercase;cursor:none;transition:all 0.3s; }
+.continue-btn:hover { border-color:var(--white);color:var(--white); }
+.modal-overlay { position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:500;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity 0.3s;padding:20px; }
+.modal-overlay.open { opacity:1;pointer-events:all; }
+.modal-box { background:#0d0d0d;border:1px solid rgba(201,169,110,0.2);width:100%;max-width:520px;max-height:90vh;overflow-y:auto; }
+.modal-head { padding:28px 36px 20px;border-bottom:1px solid rgba(255,255,255,0.06);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#0d0d0d;z-index:10; }
+.modal-head h3 { font-family:'Cormorant Garamond',serif;font-size:1.4rem;font-weight:300;letter-spacing:0.1em; }
+.modal-body { padding:28px 36px; }
+.co-label { font-size:0.6rem;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;display:block; }
+.order-summary { background:#111;border:1px solid rgba(255,255,255,0.06);padding:16px;margin-bottom:4px; }
+.order-row { display:flex;justify-content:space-between;font-size:0.78rem;color:var(--grey);padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.04); }
+.order-row:last-child { border-bottom:none; }
+.order-row span:last-child { color:var(--white); }
+.order-total { display:flex;justify-content:space-between;align-items:center;padding:16px 0 0;margin-top:8px;border-top:1px solid rgba(201,169,110,0.2); }
+.order-total span:first-child { font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;color:var(--grey); }
+.order-total-amount { font-family:'Cormorant Garamond',serif;font-size:1.6rem;color:var(--gold); }
+.pay-instruction { font-size:0.78rem;color:var(--grey);line-height:1.8;margin-top:20px;padding:16px;background:rgba(201,169,110,0.05);border:1px solid rgba(201,169,110,0.12); }
+.pay-instruction strong { color:var(--gold); }
+.pay-link { display:block;width:100%;background:var(--gold);border:none;padding:18px;color:var(--black);font-family:'Barlow',sans-serif;font-size:0.7rem;letter-spacing:0.2em;text-transform:uppercase;cursor:none;transition:background 0.3s;margin-top:24px;text-align:center;text-decoration:none; }
+.pay-link:hover { background:var(--gold-light); }
+.secure-note { text-align:center;font-size:0.62rem;color:rgba(154,154,154,0.5);margin-top:14px;letter-spacing:0.1em; }
+.disclaimer { font-size:0.6rem;color:rgba(154,154,154,0.35);line-height:1.7;margin-top:20px;padding-top:20px;border-top:1px solid rgba(255,255,255,0.05); }
+.toast { position:fixed;bottom:40px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--gold);color:var(--black);padding:14px 32px;font-size:0.7rem;letter-spacing:0.15em;text-transform:uppercase;opacity:0;transition:all 0.4s;z-index:300;pointer-events:none; }
+.toast.show { opacity:1;transform:translateX(-50%) translateY(0); }
+@keyframes fadeUp { from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)} }
+@keyframes rotateSlow { from{transform:rotate(0deg)}to{transform:rotate(360deg)} }
+@keyframes marquee { from{transform:translateX(0)}to{transform:translateX(-50%)} }
+@media(max-width:900px){
+  nav{padding:20px 24px}.nav-links{display:none}.hero{grid-template-columns:1fr}.hero-right{display:none}.hero-left{padding:100px 24px 60px}
+  .products-section,.philosophy-section,.categories-section,.testimonials-section,.newsletter-section{padding:80px 24px}
+  .featured-banner{margin:0 24px;padding:60px 32px;grid-template-columns:1fr}.featured-visual{display:none}
+  .products-grid{grid-template-columns:1fr}.philosophy-section{grid-template-columns:1fr;gap:60px}
+  .philosophy-stats{grid-template-columns:1fr 1fr}.categories-grid{grid-template-columns:1fr 1fr}
+  .testimonials-grid{grid-template-columns:1fr}.footer-grid{grid-template-columns:1fr 1fr;gap:40px}
+  .products-header{flex-direction:column;gap:20px;align-items:flex-start}.cart-sidebar{width:100%;right:-100%}
+  body{cursor:auto}.cursor,.cursor-ring{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+
+<!-- CART -->
+
+<div class="cart-sidebar" id="cartSidebar">
+  <div class="cart-header">
+    <h3>Your Selection</h3>
+    <button class="cart-close" onclick="closeCart()">&#x2715;</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty"><div class="cart-empty-icon">&#9675;</div><p>Your cart is empty</p></div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-total"><span>Total</span><span class="cart-total-price" id="cartTotal">&#163;0.00</span></div>
+    <button class="checkout-btn" onclick="goToCheckout()">Proceed to Checkout</button>
+    <button class="continue-btn" onclick="closeCart()">Continue Shopping</button>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+
+<div class="modal-overlay" id="checkoutOverlay">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>Complete Your Order</h3>
+      <button class="cart-close" onclick="closeCheckout()">&#x2715;</button>
+    </div>
+    <div class="modal-body" id="checkoutBody"></div>
+  </div>
+</div>
+
+<!-- NAV -->
+
+<nav>
+  <a href="#" class="logo">REGEN<span>IX</span></a>
+  <ul class="nav-links">
+    <li><a href="#products">Products</a></li>
+    <li><a href="#philosophy">Science</a></li>
+    <li><a href="#categories">Categories</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <button class="cart-btn" onclick="openCart()">Basket <span class="cart-badge" id="cartBadge">0</span></button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<!-- HERO -->
+
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-eyebrow">Advanced Aesthetics</div>
+    <h1 class="hero-title">Precision.<br><em>Science.</em><br>Renewal.</h1>
+    <p class="hero-subtitle">Clinical-grade peptides, bioregulators, and aesthetic treatments. Formulated at the intersection of regenerative medicine and beauty science.</p>
+    <div class="hero-actions">
+      <a href="#products" class="btn-primary">Shop Collection</a>
+      <a href="#philosophy" class="btn-ghost">Our Science</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-dots"></div>
+    <div class="hero-visual">
+      <div class="hero-circle">
+        <div class="hero-circle-inner">
+          <div class="hero-molecule">Peptide<br>Complex</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="scroll-indicator"><span class="scroll-line"></span>Scroll to explore</div>
+</section>
+
+<!-- MARQUEE -->
+
+<div class="marquee-section">
+  <div class="marquee-track">
+    <div class="marquee-item">Clinical Grade <span>&#9670;</span></div>
+    <div class="marquee-item">Peptide Technology <span>&#9670;</span></div>
+    <div class="marquee-item">Bioregulator Science <span>&#9670;</span></div>
+    <div class="marquee-item">Lab Tested <span>&#9670;</span></div>
+    <div class="marquee-item">Regenerative Medicine <span>&#9670;</span></div>
+    <div class="marquee-item">Anti-Ageing Protocols <span>&#9670;</span></div>
+    <div class="marquee-item">Aesthetic Excellence <span>&#9670;</span></div>
+    <div class="marquee-item">Clinical Grade <span>&#9670;</span></div>
+    <div class="marquee-item">Peptide Technology <span>&#9670;</span></div>
+    <div class="marquee-item">Bioregulator Science <span>&#9670;</span></div>
+    <div class="marquee-item">Lab Tested <span>&#9670;</span></div>
+    <div class="marquee-item">Regenerative Medicine <span>&#9670;</span></div>
+    <div class="marquee-item">Anti-Ageing Protocols <span>&#9670;</span></div>
+    <div class="marquee-item">Aesthetic Excellence <span>&#9670;</span></div>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+
+<section class="products-section" id="products">
+  <div class="products-header">
+    <div>
+      <div class="section-label">Featured Products</div>
+      <h2 class="section-title">The <em>Core</em><br>Collection</h2>
+    </div>
+    <p>The full Regenix catalogue — from GLP-1 weight loss compounds to exotic senolytics. Grouped by protocol so you find what you need fast.</p>
+  </div>
+  <div class="products-grid" id="productsGrid"></div>
+</section>
+
+<!-- FEATURED BANNER -->
+
+<div class="featured-banner">
+  <div class="featured-content">
+    <span class="featured-tag">New Protocol</span>
+    <h2 class="section-title" style="font-size:clamp(1.8rem,3vw,2.8rem);margin-top:16px;">The Regenix<br><em>Renewal Stack</em></h2>
+    <p style="font-size:0.82rem;color:var(--grey);line-height:1.9;margin:24px 0 36px;max-width:400px;">Our curated protocol combining GHK-Cu, BPC-157, and Epithalon for comprehensive cellular renewal, collagen synthesis, and longevity signalling.</p>
+    <button class="btn-primary" onclick="addToCart('Renewal Stack',285)">Add Stack &mdash; &#163;285</button>
+  </div>
+  <div class="featured-visual">
+    <div class="featured-graphic">
+      <div class="featured-graphic-inner">
+        <div style="font-family:'Cormorant Garamond',serif;font-size:2rem;color:var(--gold);font-style:italic;">R&#215;</div>
+        <div style="font-size:0.55rem;letter-spacing:0.3em;color:var(--grey);text-transform:uppercase;">Protocol</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- PHILOSOPHY -->
+
+<section class="philosophy-section" id="philosophy">
+  <div class="philosophy-stats">
+    <div class="stat-block"><div class="stat-number">98%</div><div class="stat-label">Purity<br>Standard</div></div>
+    <div class="stat-block"><div class="stat-number">3rd</div><div class="stat-label">Party<br>Lab Tested</div></div>
+    <div class="stat-block"><div class="stat-number">12+</div><div class="stat-label">Active<br>Compounds</div></div>
+    <div class="stat-block"><div class="stat-number">5&#9733;</div><div class="stat-label">Client<br>Rating</div></div>
+  </div>
+  <div class="philosophy-text">
+    <div class="section-label">Our Philosophy</div>
+    <h2 class="section-title">Science meets<br><em>beauty</em></h2>
+    <blockquote>"The body has an extraordinary capacity to regenerate &mdash; we simply provide the signals."</blockquote>
+    <p>Regenix was built on a single conviction: that aesthetic results and biological optimisation are not separate pursuits. The same peptides that accelerate wound healing rebuild collagen.</p>
+    <p>We source exclusively from GMP-certified facilities, third-party verify every batch, and formulate based on current peer-reviewed evidence &mdash; not trends.</p>
+  </div>
+</section>
+
+<!-- CATEGORIES -->
+
+<section class="categories-section" id="categories">
+  <div class="section-label">Shop by Category</div>
+  <h2 class="section-title">Find your <em>protocol</em></h2>
+  <div class="categories-grid">
+    <div class="category-card"><div class="category-icon">&#9672;</div><div class="category-name">Weight Loss</div><div class="category-count">8 compounds</div></div>
+    <div class="category-card"><div class="category-icon">&#9689;</div><div class="category-name">Longevity</div><div class="category-count">8 compounds</div></div>
+    <div class="category-card"><div class="category-icon">&#9671;</div><div class="category-name">Recovery</div><div class="category-count">10 compounds</div></div>
+    <div class="category-card"><div class="category-icon">&#9675;</div><div class="category-name">Cognitive</div><div class="category-count">8 compounds</div></div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+
+<section class="testimonials-section">
+  <div class="section-label">Client Results</div>
+  <h2 class="section-title">What they <em>say</em></h2>
+  <div class="testimonials-grid">
+    <div class="testimonial-card">
+      <div class="testimonial-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+      <p class="testimonial-text">"The GHK-Cu serum has completely transformed my skin texture. Three months in and my aesthetician commented without me prompting her."</p>
+      <div class="testimonial-author"><strong>S. Okonkwo</strong>London &mdash; Verified Client</div>
+    </div>
+    <div class="testimonial-card">
+      <div class="testimonial-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+      <p class="testimonial-text">"Finally a brand that takes the science seriously. The purity certificates, the sourcing transparency &mdash; exactly what I was looking for."</p>
+      <div class="testimonial-author"><strong>Dr. R. Patel</strong>Manchester &mdash; Verified Client</div>
+    </div>
+    <div class="testimonial-card">
+      <div class="testimonial-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+      <p class="testimonial-text">"BPC-157 for recovery, Epithalon for sleep &mdash; the Renewal Stack is the best investment I've made in my health this year."</p>
+      <div class="testimonial-author"><strong>M. Laurent</strong>London &mdash; Verified Client</div>
+    </div>
+  </div>
+</section>
+
+<!-- NEWSLETTER -->
+
+<section class="newsletter-section" id="contact">
+  <div class="newsletter-inner">
+    <div class="section-label">Stay Informed</div>
+    <h2 class="section-title">The <em>Regenix</em><br>Inner Circle</h2>
+    <p style="color:var(--grey);font-size:0.82rem;line-height:1.9;margin-top:16px;">Protocol updates, new compound releases, and clinical insights &mdash; for those who take their biology seriously.</p>
+    <div class="newsletter-form">
+      <input class="newsletter-input" type="email" placeholder="Your email address" id="emailInput">
+      <button class="newsletter-btn" onclick="subscribe()">Join</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="logo">REGEN<span>IX</span></a>
+      <p>Advanced aesthetics and regenerative medicine compounds. Clinically sourced, scientifically validated.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Products</h4>
+      <ul><li><a href="#">Peptides</a></li><li><a href="#">Injectables</a></li><li><a href="#">Bioregulators</a></li><li><a href="#">Skincare</a></li><li><a href="#">Protocols</a></li></ul>
+    </div>
+    <div class="footer-col">
+      <h4>Company</h4>
+      <ul><li><a href="#">Our Science</a></li><li><a href="#">Sourcing</a></li><li><a href="#">Lab Reports</a></li><li><a href="#">About</a></li><li><a href="#">Contact</a></li></ul>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <ul><li><a href="#">Shipping</a></li><li><a href="#">Returns</a></li><li><a href="#">FAQ</a></li><li><a href="#">Privacy</a></li><li><a href="#">Terms</a></li></ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>&#169; 2025 Regenix. All rights reserved.</p>
+    <p>For research purposes only. Consult a healthcare professional before use.</p>
+  </div>
+</footer>
+
+<script>
+// CURSOR
+var cur = document.getElementById('cursor'), ring = document.getElementById('cursorRing');
+var mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;cur.style.transform='translate('+(mx-5)+'px,'+(my-5)+'px)';});
+(function loop(){rx+=(mx-rx)*0.12;ry+=(my-ry)*0.12;ring.style.transform='translate('+(rx-18)+'px,'+(ry-18)+'px)';requestAnimationFrame(loop);})();
+
+// PRODUCTS DATA
+var products=[
+  // ── WEIGHT LOSS & METABOLIC ─────────────────────────────────────────
+  {cat:'Weight Loss',name:'Semaglutide 5mg',badge:'Most Popular',desc:'GLP-1 receptor agonist. The active compound in Ozempic/Wegovy. Research-grade, 5mg x10 vials.',price:98,type:'vial'},
+  {cat:'Weight Loss',name:'Tirzepatide 10mg',badge:'Trending',desc:'Dual GIP/GLP-1 agonist. Active compound in Mounjaro. Potent metabolic and weight management compound. 10mg x10 vials.',price:152,type:'vial'},
+  {cat:'Weight Loss',name:'Retatrutide 10mg',badge:'Next Gen',desc:'Triple agonist GLP-1/GIP/glucagon. Cutting-edge metabolic research compound. 10mg x10 vials.',price:300,type:'vial'},
+  {cat:'Weight Loss',name:'Liraglutide 5mg',badge:'Weight Loss',desc:'GLP-1 receptor agonist, active compound in Saxenda. Appetite and metabolic regulation. 5mg x10 vials.',price:195,type:'vial'},
+  {cat:'Weight Loss',name:'Cagrilintide 5mg',badge:'New',desc:'Long-acting amylin analogue for appetite suppression and metabolic regulation. 5mg x10 vials.',price:260,type:'vial'},
+  {cat:'Weight Loss',name:'AOD9604 5mg',badge:'Fat Loss',desc:'Modified GH fragment targeting fat metabolism without affecting blood sugar. 5mg x10 vials.',price:207,type:'vial'},
+  {cat:'Weight Loss',name:'HGH Fragment 176-191 5mg',badge:'Fat Loss',desc:'Isolated growth hormone fragment with selective lipolytic activity. 5mg x10 vials.',price:207,type:'vial'},
+  {cat:'Weight Loss',name:'Adipotide 5mg',badge:'Specialist',desc:'Pro-apoptotic peptide targeting vasculature of adipose tissue. 5mg x10 vials.',price:287,type:'vial'},
+  // ── LONGEVITY & BIOREGULATORS ────────────────────────────────────────
+  {cat:'Longevity',name:'Epithalon 10mg',badge:'Longevity',desc:'Telomerase-activating tetrapeptide. One of the most studied longevity bioregulators. 10mg x10 vials.',price:167,type:'vial'},
+  {cat:'Longevity',name:'MOTS-c 10mg',badge:'Mitochondrial',desc:'Mitochondrial-derived peptide regulating metabolic homeostasis and cellular stress response. 10mg x10 vials.',price:219,type:'vial'},
+  {cat:'Longevity',name:'SS-31 10mg',badge:'Mitochondrial',desc:'Mitochondria-targeted peptide reducing oxidative stress and supporting cellular energy. 10mg x10 vials.',price:306,type:'vial'},
+  {cat:'Longevity',name:'Pinealon 10mg',badge:'Longevity',desc:'Pineal gland bioregulator supporting circadian rhythm, sleep quality and neuroprotection. 10mg x10 vials.',price:197,type:'vial'},
+  {cat:'Longevity',name:'Thymalin 10mg',badge:'Immune',desc:'Thymus bioregulator supporting immune function and age-related immune decline. 10mg x10 vials.',price:197,type:'vial'},
+  {cat:'Longevity',name:'Thymosin Alpha-1 5mg',badge:'Immune',desc:'Immune-modulating peptide with broad antiviral and immunoregulatory properties. 5mg x10 vials.',price:253,type:'vial'},
+  {cat:'Longevity',name:'Humanin 10mg',badge:'Rare',desc:'Mitochondrial-derived cytoprotective peptide with neuroprotective and anti-apoptotic activity. 10mg x10 vials.',price:568,type:'vial'},
+  {cat:'Longevity',name:'Epithalon 50mg',badge:'Longevity',desc:'High-dose telomerase-activating tetrapeptide for extended protocols. 50mg x10 vials.',price:413,type:'vial'},
+  // ── RECOVERY & PERFORMANCE ──────────────────────────────────────────
+  {cat:'Recovery',name:'BPC-157 5mg',badge:'Recovery',desc:'Body Protection Compound. Widely researched for gut healing, tendon repair and systemic recovery. 5mg x10 vials.',price:162,type:'vial'},
+  {cat:'Recovery',name:'TB500 5mg',badge:'Recovery',desc:'Thymosin Beta-4. Accelerates tissue repair, reduces inflammation, improves flexibility. 5mg x10 vials.',price:309,type:'vial'},
+  {cat:'Recovery',name:'BPC-157 + TB500 Stack',badge:'Best Stack',desc:'The classic recovery combination. BPC-157 10mg and TB500 10mg per vial x10. Synergistic tissue repair.',price:393,type:'vial'},
+  {cat:'Recovery',name:'GLOW Stack 70mg',badge:'Stack',desc:'GHK-Cu + TB500 + BPC-157 combined. Comprehensive repair, skin and recovery protocol. 70mg x10 vials.',price:656,type:'vial'},
+  {cat:'Recovery',name:'IGF-1 LR3 1mg',badge:'Performance',desc:'Long-chain IGF-1 analogue supporting muscle growth, recovery and metabolic signalling. 1mg x10 vials.',price:437,type:'vial'},
+  {cat:'Recovery',name:'Ipamorelin 5mg',badge:'GH Secretagogue',desc:'Selective growth hormone secretagogue with clean GH pulse stimulation and no cortisol spike. 5mg x10 vials.',price:136,type:'vial'},
+  {cat:'Recovery',name:'CJC-1295 + Ipamorelin',badge:'GH Stack',desc:'Synergistic GHRH and GHRP combination for amplified GH release and recovery. 10mg x10 vials.',price:350,type:'vial'},
+  {cat:'Recovery',name:'Sermorelin 5mg',badge:'GH Secretagogue',desc:'Growth hormone releasing hormone analogue. Stimulates natural GH production. 5mg x10 vials.',price:210,type:'vial'},
+  {cat:'Recovery',name:'Tesamorelin 5mg',badge:'GH Secretagogue',desc:'GHRH analogue with strong clinical evidence for visceral fat reduction and GH restoration. 5mg x10 vials.',price:267,type:'vial'},
+  {cat:'Recovery',name:'AICAR 50mg',badge:'Performance',desc:'AMPK activator mimicking effects of exercise on metabolic and cardiovascular adaptations. 50mg x10 vials.',price:175,type:'vial'},
+  // ── COGNITIVE & NEURO ───────────────────────────────────────────────
+  {cat:'Cognitive',name:'Semax 5mg',badge:'Cognitive',desc:'Synthetic ACTH analogue with nootropic, neuroprotective and mood-enhancing properties. 5mg x10 vials.',price:149,type:'vial'},
+  {cat:'Cognitive',name:'Selank 5mg',badge:'Anti-Anxiety',desc:'Anxiolytic peptide derived from tuftsin. Reduces anxiety and enhances cognitive clarity without sedation. 5mg x10 vials.',price:149,type:'vial'},
+  {cat:'Cognitive',name:'Cerebrolysin 60mg',badge:'Neuro',desc:'Neuropeptide complex supporting neuroplasticity, cognitive clarity and neural regeneration. 60mg x6 vials.',price:156,type:'vial'},
+  {cat:'Cognitive',name:'Dihexa 5mg',badge:'Cognitive',desc:'Potent nootropic peptide amplifying HGF/Met signalling for synaptogenesis and memory. 5mg x10 vials.',price:164,type:'vial'},
+  {cat:'Cognitive',name:'PE-22-28 5mg',badge:'Mood',desc:'Spadin analogue targeting TREK-1 channels. Rapid-acting antidepressant mechanism of action. 5mg x10 vials.',price:202,type:'vial'},
+  {cat:'Cognitive',name:'DSIP 5mg',badge:'Sleep',desc:'Delta sleep-inducing peptide. Supports deep sleep architecture and stress reduction. 5mg x10 vials.',price:144,type:'vial'},
+  {cat:'Cognitive',name:'Adamax 10mg',badge:'Cognitive',desc:'Vasopressin analogue with memory-enhancing and cognitive performance properties. 10mg x10 vials.',price:280,type:'vial'},
+  {cat:'Cognitive',name:'P21 5mg',badge:'Rare',desc:'CNTF-derived peptide supporting neurogenesis and cognitive enhancement. 5mg x10 vials.',price:700,type:'vial'},
+  {cat:'Cognitive',name:'Orexin A 10mg',badge:'Ultra Rare',desc:'Hypothalamic neuropeptide regulating wakefulness, motivation and energy homeostasis. 10mg x10 vials.',price:1480,type:'vial'},
+  // ── AESTHETICS & SKIN ───────────────────────────────────────────────
+  {cat:'Aesthetics',name:'GHK-Cu 100mg',badge:'Skin',desc:'Copper tripeptide stimulating collagen synthesis, wound healing and skin regeneration. 100mg x10 vials.',price:92,type:'serum'},
+  {cat:'Aesthetics',name:'Snap-8 10mg',badge:'Botox-Alternative',desc:'Octapeptide reducing expression lines by modulating neuromuscular signalling at the synapse. 10mg x10 vials.',price:144,type:'serum'},
+  {cat:'Aesthetics',name:'KPV 10mg',badge:'Anti-Inflammatory',desc:'MSH-derived tripeptide with potent anti-inflammatory and skin-calming properties. 10mg x10 vials.',price:171,type:'serum'},
+  {cat:'Aesthetics',name:'Melanotan II 10mg',badge:'Tanning',desc:'Melanocortin agonist stimulating melanogenesis for deep, even skin pigmentation. 10mg x10 vials.',price:162,type:'vial'},
+  {cat:'Aesthetics',name:'PT-141 10mg',badge:'Wellness',desc:'Melanocortin receptor agonist supporting sexual health and libido in men and women. 10mg x10 vials.',price:197,type:'vial'},
+  {cat:'Aesthetics',name:'LL37 5mg',badge:'Antimicrobial',desc:'Cathelicidin peptide with antimicrobial, wound healing and immunomodulatory skin activity. 5mg x10 vials.',price:253,type:'serum'},
+  {cat:'Aesthetics',name:'Lemon Bottle 10mg',badge:'Trending',desc:'Lipolytic injection compound for targeted fat dissolving and body contouring. 10mg x10 vials.',price:277,type:'vial'},
+  {cat:'Aesthetics',name:'Lipo-C 10ml',badge:'Slimming',desc:'Lipotropic compound blend supporting fat metabolism and liver detoxification. 10ml x10 vials.',price:197,type:'vial'},
+  // ── SENOLYTIC & EXOTIC ──────────────────────────────────────────────
+  {cat:'Exotic',name:'FOX04-DRI 10mg',badge:'Senolytic',desc:'Senolytic peptide selectively targeting and eliminating senescent cells. 10mg x10 vials.',price:162,type:'vial'},
+  {cat:'Exotic',name:'FOX04 10mg',badge:'Senolytic',desc:'Pro-apoptotic peptide disrupting p53/FOXO4 interaction in senescent cells. 10mg x10 vials.',price:1170,type:'vial'},
+  {cat:'Exotic',name:'SLU-PP-332 5mg',badge:'Exercise Mimetic',desc:'ERR agonist mimicking effects of endurance exercise on muscle and metabolic adaptation. 5mg x10 vials.',price:540,type:'vial'},
+  {cat:'Exotic',name:'VIP 10mg',badge:'Immune',desc:'Vasoactive intestinal peptide with anti-inflammatory, immune and neuroprotective properties. 10mg x10 vials.',price:310,type:'vial'},
+  {cat:'Exotic',name:'Kisspeptin-10 10mg',badge:'Hormonal',desc:'Hypothalamic neuropeptide regulating GnRH release and reproductive hormone signalling. 10mg x10 vials.',price:219,type:'vial'},
+  {cat:'Exotic',name:'ACE-031 1mg',badge:'Ultra Rare',desc:'Activin receptor antagonist targeting myostatin pathway for muscle growth research. 1mg x10 vials.',price:167,type:'vial'},
+  {cat:'Exotic',name:'NAD+ 500mg',badge:'Energy',desc:'Nicotinamide adenine dinucleotide supporting mitochondrial function and cellular energy. 500mg x10 vials.',price:117,type:'vial'},
+  {cat:'Exotic',name:'Glutathione 1500mg',badge:'Antioxidant',desc:'Master antioxidant for detoxification, immune support and cellular protection. 1500mg x10 vials.',price:277,type:'vial'},
+];
+
+var cart=[];
+
+function renderProducts(){
+  var catLabels={
+    'Weight Loss':'Weight Loss and Metabolic',
+    'Longevity':'Longevity and Bioregulators',
+    'Recovery':'Recovery and Performance',
+    'Cognitive':'Cognitive and Neuro',
+    'Aesthetics':'Aesthetics and Skin',
+    'Exotic':'Senolytic, Exotic and Wellness'
+  };
+  var cats=['Weight Loss','Longevity','Recovery','Cognitive','Aesthetics','Exotic'];
+  var out='';
+  cats.forEach(function(cat){
+    var group=products.filter(function(p){return p.cat===cat;});
+    if(!group.length)return;
+    out+='<div class="cat-header"><span>&#9670;</span><h3>'+catLabels[cat]+'</h3></div>';
+    group.forEach(function(p){
+      var nm=p.name.replace(/'/g,"&#39;");
+      var v=p.type==='serum'
+        ?'<div class="product-icon"><div class="product-icon-cap"></div><div class="product-icon-label">Rx</div></div>'
+        :'<div style="display:flex;gap:16px;align-items:flex-end"><div class="product-icon-vial"></div><div class="product-icon-vial" style="height:70px"></div><div class="product-icon-vial" style="height:85px"></div></div>';
+      out+='<div class="product-card">'
+        +'<div class="product-badge">'+p.badge+'</div>'
+        +'<div class="product-visual">'+v+'</div>'
+        +'<div class="product-name">'+p.name+'</div>'
+        +'<p class="product-desc">'+p.desc+'</p>'
+        +'<div class="product-footer">'
+        +'<div class="product-price"><small>from</small>&#163;'+p.price+'</div>'
+        +'<button class="add-btn" onclick="addToCart(&#39;'+nm+'&#39;,'+p.price+')">+</button>'
+        +'</div></div>';
+    });
+  });
+  document.getElementById('productsGrid').innerHTML=out;
+}
+function addToCart(name,price){
+  var ex=cart.find(function(i){return i.name===name;});
+  if(ex){ex.qty++;}else{cart.push({name:name,price:price,qty:1});}
+  updateCartUI();showToast(name+' added');
+}
+
+function removeFromCart(name){cart=cart.filter(function(i){return i.name!==name;});updateCartUI();}
+
+function changeQty(name,d){
+  var it=cart.find(function(i){return i.name===name;});
+  if(it){it.qty+=d;if(it.qty<=0)removeFromCart(name);else updateCartUI();}
+}
+
+function updateCartUI(){
+  var total=cart.reduce(function(s,i){return s+i.price*i.qty;},0);
+  var count=cart.reduce(function(s,i){return s+i.qty;},0);
+  var badge=document.getElementById('cartBadge');
+  document.getElementById('cartTotal').textContent='&#163;'+total.toFixed(2);
+  badge.textContent=count;badge.className=count>0?'cart-badge visible':'cart-badge';
+  var ci=document.getElementById('cartItems'),cf=document.getElementById('cartFooter');
+  if(cart.length===0){ci.innerHTML='<div class="cart-empty"><div class="cart-empty-icon">&#9675;</div><p>Your cart is empty</p></div>';cf.style.display='none';}
+  else{
+    ci.innerHTML=cart.map(function(it){
+      return '<div class="cart-item"><div class="cart-item-img">'+it.name.slice(0,2)+'</div><div class="cart-item-info"><div class="cart-item-name">'+it.name+'</div><div class="cart-item-price">&#163;'+it.price+'</div><div class="cart-item-qty"><button class="qty-btn" onclick="changeQty(\''+it.name+'\',-1)">&#8722;</button><span class="qty-num">'+it.qty+'</span><button class="qty-btn" onclick="changeQty(\''+it.name+'\',1)">+</button></div></div><button class="cart-remove" onclick="removeFromCart(\''+it.name+'\')">Remove</button></div>';
+    }).join('');
+    cf.style.display='block';
+  }
+}
+
+function openCart(){document.getElementById('cartSidebar').classList.add('open');document.getElementById('cartOverlay').classList.add('active');}
+function closeCart(){document.getElementById('cartSidebar').classList.remove('open');document.getElementById('cartOverlay').classList.remove('active');}
+
+// STRIPE PAYMENT LINK - LIVE
+var STRIPE_LINK='https://buy.stripe.com/bJebJ12ikgbu5xOeZ200';
+
+function goToCheckout(){
+  if(cart.length===0)return;
+  closeCart();
+  var total=cart.reduce(function(s,i){return s+i.price*i.qty;},0);
+  var rows=cart.map(function(it){return '<div class="order-row"><span>'+it.name+' x'+it.qty+'</span><span>&#163;'+(it.price*it.qty).toFixed(2)+'</span></div>';}).join('');
+  document.getElementById('checkoutBody').innerHTML=
+    '<span class="co-label">Your Order</span>'
+    +'<div class="order-summary">'+rows+'</div>'
+    +'<div class="order-total"><span>Total</span><span class="order-total-amount">&#163;'+total.toFixed(2)+'</span></div>'
+    +'<div class="pay-instruction">You will be taken to our secure Stripe payment page. When asked for the amount, enter <strong>&#163;'+total.toFixed(2)+'</strong>.</div>'
+    +'<a href="'+STRIPE_LINK+'" target="_blank" class="pay-link">Pay &#163;'+total.toFixed(2)+' Securely &#8594;</a>'
+    +'<p class="secure-note">&#128274; Secured by Stripe &mdash; 256-bit SSL encryption</p>'
+    +'<p class="disclaimer">All compounds are sold strictly as laboratory research chemicals for in vitro research purposes only. Not intended for human or veterinary use. By purchasing you confirm compliance with all applicable laws in your jurisdiction.</p>';
+  document.getElementById('checkoutOverlay').classList.add('open');
+}
+
+function closeCheckout(){document.getElementById('checkoutOverlay').classList.remove('open');}
+document.getElementById('checkoutOverlay').addEventListener('click',function(e){if(e.target===this)closeCheckout();});
+
+function showToast(msg){var t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(function(){t.classList.remove('show');},2200);}
+
+function subscribe(){
+  var e=document.getElementById('emailInput').value;
+  if(e&&e.includes('@')){showToast('Welcome to the Inner Circle');document.getElementById('emailInput').value='';}
+  else{showToast('Please enter a valid email');}
+}
+
+renderProducts();
+</script>
+
+</body>
+</html>
