@@ -551,11 +551,12 @@ function openCart(){document.getElementById('cartSidebar').classList.add('open')
 function closeCart(){document.getElementById('cartSidebar').classList.remove('open');document.getElementById('cartOverlay').classList.remove('active');}
 
 // STRIPE PAYMENT LINK - LIVE
-var STRIPE_LINK='https://buy.stripe.com/bJebJ12ikgbu5xOeZ200
-';
+var STRIPE_LINK=' '
+';https://buy.stripe.com/bJebJ12ikgbu5xOgxqeZ200
+
 
 function goToCheckout(){
-  if(cart.length===0)return;
+  if(cart.length===0)return; you
   closeCart();
   var total=cart.reduce(function(s,i){return s+i.price*i.qty;},0);
   var rows=cart.map(function(it){return '<div class="order-row"><span>'+it.name+' x'+it.qty+'</span><span>&#163;'+(it.price*it.qty).toFixed(2)+'</span></div>';}).join('');
